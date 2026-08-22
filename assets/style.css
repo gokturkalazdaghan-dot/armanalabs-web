@@ -337,3 +337,9 @@ a:focus-visible, .dugme:focus-visible {
   border-radius: 7px;
   flex: none;
 }
+
+footer .urun-yasal { display: inline-flex; align-items: baseline; gap: .55rem; }
+footer .urun-yasal .etiket {
+  color: var(--metin-3); font-size: .78rem;
+  letter-spacing: .02em; opacity: .85;
+}
