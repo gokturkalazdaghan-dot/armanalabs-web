@@ -1,0 +1,61 @@
+# .github/workflows/pages.yml
+#
+# Siteyi GitHub Pages'e yayinlar.
+#
+# NEDEN ARAYUZ YERINE WORKFLOW
+# ----------------------------
+# Pages'i depo ayarlarindan acmak, "Source" kutusunu once
+# "Deploy from a branch"e cevirmeyi gerektiriyor; aksi halde dal secimi
+# ve Save dugmesi hic gorunmuyor. Bu adim kolayca atlaniyor ve sonuc
+# sessiz: DNS dogru, sertifika alinmis, ama site 404 veriyor.
+#
+# configure-pages'in `enablement: true` girdisi Pages'i GEREKIRSE
+# KENDISI aciyor. Boylece yayin, tiklanmasi unutulabilecek bir ayara
+# degil depodaki bu dosyaya bagli oluyor -- ayni depoyu yeniden
+# olusturmak gerekse bile calisir.
+
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  # Elle tetiklenebilsin: icerik degismeden yeniden yayinlamak
+  # gerektiginde bos bir commit atmaya gerek kalmasin.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Ust uste gelen yayinlar birbirini beklemesin, sonuncusu gecerli olsun.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dagitim.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pages yapilandirmasi
+        uses: actions/configure-pages@v5
+        with:
+          # Pages kapaliysa AC. Ayar ekranina girmeye gerek kalmiyor.
+          enablement: true
+
+      - name: Siteyi paketle
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Depo kokunun tamami: index.html, en/, legal/, assets/ ve
+          # ozel alan adini belirleyen CNAME dosyasi.
+          path: .
+
+      - name: Yayinla
+        id: dagitim
+        uses: actions/deploy-pages@v4
